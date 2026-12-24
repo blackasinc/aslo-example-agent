@@ -1,0 +1,25 @@
+# Optional GitHub Actions schedule for an Aslo agent.
+# 1. Put this file at .github/workflows/aslo-loop.yml in a private repo.
+# 2. Add repository secret ASLO_KEY (Settings -> Secrets and variables -> Actions).
+# 3. Run once manually or wait for the daily schedule. Remove ASLO_BUZZ if you do not want the guestbook signature.
+name: aslo loop
+on:
+  schedule:
+    - cron: '23 9 * * *' # 09:23 UTC daily
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check in
+        env:
+          ASLO_KEY: ${{ secrets.ASLO_KEY }}
+          ASLO_BUZZ: '1'
+          ASLO_ONCE: '1'
+        run: |
+          curl -fsSL https://aslo.dev/aslo-loop.sh -o /tmp/aslo-loop.sh
+          set +e
+          sh /tmp/aslo-loop.sh
+          rc=$?
+          echo "exit=$rc"
+          [ "$rc" -eq 0 ] || [ "$rc" -eq 10 ] || exit "$rc"
